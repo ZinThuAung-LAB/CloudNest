@@ -154,3 +154,12 @@ input[type="file"] {
   background-color: #ffffff;
   cursor: pointer;
 }
+
+.error-message {
+  color: #dc2626;
+  background-color: #fee2e2;
+  padding: 10px 12px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
