@@ -2,7 +2,10 @@ const bcrypt = require("bcryptjs");
 const prisma = require("../db");
 
 function getLoginPage(req, res) {
-  res.render("login");
+  const messages = req.session.messages || [];
+  const error = messages.pop();
+  req.session.messages = [];
+  res.render("login", { error });
 }
 
 function getRegisterPage(req, res) {

@@ -4,6 +4,7 @@ const helmet = require("helmet");
 const errorHandler = require("./middleware/errorHandler");
 const session = require("express-session");
 const { PrismaSessionStore } = require("@quixo3/prisma-session-store");
+const passport = require("./config/passport");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -40,7 +41,8 @@ app.use(
     },
   }),
 );
-
+app.use(passport.initialize());
+app.use(passport.session());
 app.set("view engine", "ejs");
 
 app.use("/", indexRouter);
