@@ -43,6 +43,12 @@ app.use(
 );
 app.use(passport.initialize());
 app.use(passport.session());
+
+app.use((req, res, next) => {
+  res.locals.isAuthenticated = req.isAuthenticated();
+  next();
+});
+
 app.set("view engine", "ejs");
 
 app.use("/", indexRouter);

@@ -8,6 +8,15 @@ function getLoginPage(req, res) {
   res.render("login", { error });
 }
 
+function logoutUser(req, res, next) {
+  req.logout((error) => {
+    if (error) {
+      return next(error);
+    }
+    res.redirect("/auth/login");
+  });
+}
+
 function getRegisterPage(req, res) {
   res.render("register");
 }
@@ -53,4 +62,5 @@ module.exports = {
   getLoginPage,
   getRegisterPage,
   registerUser,
+  logoutUser,
 };
