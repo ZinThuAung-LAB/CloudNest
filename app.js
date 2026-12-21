@@ -1,0 +1,76 @@
+require("dotenv").config();
+const express = require("express");
+const helmet = require("helmet");
+const errorHandler = require("./middleware/errorHandler");
+const session = require("express-session");
+const { PrismaSessionStore } = require("@quixo3/prisma-session-store");
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const prisma = require("./db");
+const indexRouter = require("./routes/indexRouter");
+const authRouter = require("./routes/authRouter");
+const dashboardRouter = require("./routes/dashboardRouter");
+const folderRouter = require("./routes/folderRouter");
+const fileRouter = require("./routes/fileRouter");
+
+app.use(helmet());
+
+async function startServer(params) {}
+
+app.use(express.static("public"));
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    store: new PrismaSessionStore(prisma, {
+      checkPeriod: 2 * 60 * 1000,
+      dbRecordIdIsSessionId: true,
+      sessionModelName: "session",
+    }),
+    cookie: {
+      maxAge: 1000 * 60 * 60 * 24,
+      httpOnly: true,
+      secure: false,
+      sameSite: "lax",
+    },
+  }),
+);
+
+app.set("view engine", "ejs");
+
+app.use("/", indexRouter);
+app.use("/auth", authRouter);
+app.use("/dashboard", dashboardRouter);
+app.use("/folders", folderRouter);
+app.use("/files", fileRouter);
+
+app.use((req, res, next) => {
+  res.status(404).render("error", {
+    title: "Page not foound",
+    message: "Sorry, the page you're looking for doen't exist.",
+  });
+});
+
+app.use(errorHandler);
+
+async function startServer() {
+  try {
+    await prisma.$connect();
+
+    console.log("Connected to PostgreSQL through Prisma!");
+
+    app.listen(PORT, () => {
+      console.log(`CloudNest server running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start CloudNest", error);
+    process.exit(1);
+  }
+}
+
+startServer();

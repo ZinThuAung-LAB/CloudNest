@@ -1,0 +1,25 @@
+<%- include("partials/head", { title: "Create Folder | CloudNest" }) %>
+
+<main>
+  <h1>Create a New Folder</h1>
+  <p>Give your folder a name to get started.</p>
+
+  <form action="/folders/new" method="POST">
+    <div class="form-group">
+      <label for="name">Folder Name</label>
+      <input
+        type="text"
+        id="name"
+        name="name"
+        placeholder="Enter folder name"
+        required
+      >
+    </div>
+
+    <button type="submit">Create Folder</button>
+  </form>
+
+  <p><a href="/folders">Back to My Folders</a></p>
+</main>
+
+<%- include("partials/footer") %>
