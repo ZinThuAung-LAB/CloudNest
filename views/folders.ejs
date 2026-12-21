@@ -1,3 +1,4 @@
+
 <%- include("partials/head", { title: "My Folders | CloudNest" }) %>
 
 <main>
@@ -7,8 +8,73 @@
   <a href="/folders/new" class="button">+ Create New Folder</a>
 
   <section>
-    <p>You haven't created any folders yet.</p>
+    <% if (folders.length === 0) { %>
+      <p>You haven't created any folders yet.</p>
+    <% } else { %>
+      <ul class="folder-list">
+        <% folders.forEach(function (folder) { %>
+          <li class="folder-item">
+            <div class="folder-row">
+              <span class="folder-name">
+                <span aria-hidden="true">📁</span>
+                <strong><%= folder.name %></strong>
+              </span>
+
+              <div class="folder-actions">
+                <button
+                  type="button"
+                  class="rename-toggle"
+                  onclick="toggleRename('<%= folder.id %>')"
+                >
+                  Rename
+                </button>
+
+                <form
+                  action="/folders/<%= folder.id %>/delete"
+                  method="POST"
+                >
+                  <button type="submit" class="delete-button">
+                    Delete
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <form
+              id="rename-<%= folder.id %>"
+              class="rename-form"
+              action="/folders/<%= folder.id %>/rename"
+              method="POST"
+              hidden
+            >
+              <input
+                type="text"
+                name="name"
+                value="<%= folder.name %>"
+                required
+              />
+
+              <button type="submit">Save</button>
+
+              <button
+                type="button"
+                onclick="toggleRename('<%= folder.id %>')"
+              >
+                Cancel
+              </button>
+            </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
   </section>
 </main>
+
+<script>
+  function toggleRename(folderId) {
+    const form = document.getElementById(`rename-${folderId}`);
+    form.hidden = !form.hidden;
+  }
+</script>
 
 <%- include("partials/footer") %>
