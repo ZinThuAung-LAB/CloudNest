@@ -4,6 +4,10 @@
   <h1>Create a New Folder</h1>
   <p>Give your folder a name to get started.</p>
 
+  <% if(error) { %>
+    <p class="error-message"><%= error %></p>
+  <% } %>
+
   <form action="/folders/new" method="POST">
     <div class="form-group">
       <label for="name">Folder Name</label>
@@ -15,7 +19,9 @@
         required
       >
     </div>
-
+    <% if (parentId) { %>
+  <input type="hidden" name="parentId" value="<%= parentId %>" />
+<% } %>
     <button type="submit">Create Folder</button>
   </form>
 

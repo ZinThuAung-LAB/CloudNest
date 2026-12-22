@@ -3,9 +3,34 @@
 
 <main>
   <h1>My Folders</h1>
+
+  <% if (error) { %>
+    <p class="error-message"><%= error %></p>
+  <% } %>
+   <nav class="breadcrumbs" aria-label="Folder navigation">
+    <a href="/folders">My Drive</a>
+
+    <% if (currentFolder) { %>
+      <% breadcrumbs.forEach(function(folder) { %>
+        <span aria-hidden="true">/</span>
+        <a href="/folders/<%= folder.id %>">
+          <%= folder.name %>
+        </a>
+      <% }) %>
+
+      <span aria-hidden="true">/</span>
+      <strong><%= currentFolder.name %></strong>
+    <% } %>
+  </nav>
+
   <p>Organize your files into folders.</p>
 
-  <a href="/folders/new" class="button">+ Create New Folder</a>
+  <a
+  href="/folders/new<%= currentFolder ? `?parentId=${currentFolder.id}` : '' %>"
+  class="button"
+  >
+  + Create New Folder
+  </a>
 
   <section>
     <% if (folders.length === 0) { %>
@@ -15,10 +40,10 @@
         <% folders.forEach(function (folder) { %>
           <li class="folder-item">
             <div class="folder-row">
-              <span class="folder-name">
+              <a href="/folders/<%= folder.id %>" class="folder-name">
                 <span aria-hidden="true">📁</span>
                 <strong><%= folder.name %></strong>
-              </span>
+              </a>
 
               <div class="folder-actions">
                 <button
@@ -73,3 +98,4 @@
 
 <script src="/js/folder.js" defer></script>
 <%- include("partials/footer") %>
+

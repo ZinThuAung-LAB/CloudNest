@@ -247,3 +247,30 @@ input[type="file"] {
   align-items: center;
   margin: 0;
 }
+
+.folder-name {
+  text-decoration: none;
+  color: inherit;
+}
+
+.folder-name:hover {
+  color: #2563eb;
+}
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 20px;
+  font-size: 14px;
+}
+
+.breadcrumbs a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  text-decoration: underline;
+}

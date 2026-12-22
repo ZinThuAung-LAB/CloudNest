@@ -1,36 +1,156 @@
 const prisma = require("../db");
 
-async function getAllFolders(req, res) {
+async function getAllFolders(req, res, next) {
   try {
     const folders = await prisma.folder.findMany({
       where: {
         userId: req.user.id,
+        parentId: null,
       },
       orderBy: {
         createdAt: "desc",
       },
     });
-    res.render("folders", { folders });
+    res.render("folders", { folders, currentFolder: null, error: null });
   } catch (error) {
     next(error);
   }
 }
 
-function getNewFolderPage(req, res) {
-  res.render("newFolder");
+async function getFolderContents(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    const folder = await prisma.folder.findFirst({
+      where: {
+        id,
+        userId: req.user.id,
+      },
+      include: {
+        children: {
+          orderBy: {
+            createdAt: "desc",
+          },
+        },
+        parent: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+    });
+
+    if (!folder) {
+      return res.status(404).render("error", {
+        title: "Folder Not Found",
+        message: "The folder you're looking for doen't exist.",
+      });
+    }
+
+    const breadcrumbs = [];
+    let parentId = folder.parentId;
+
+    while (parentId) {
+      const parent = await prisma.folder.findFirst({
+        where: {
+          id: parentId,
+          userId: req.user.id,
+        },
+        select: {
+          id: true,
+          name: true,
+          parentId: true,
+        },
+      });
+      if (!parent) break;
+
+      breadcrumbs.unshift(parent);
+      parentId = parent.parentId;
+    }
+
+    res.render("folders", {
+      folders: folder.children,
+      currentFolder: folder,
+      breadcrumbs,
+      error: null,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getNewFolderPage(req, res, next) {
+  try {
+    const { parentId } = req.query;
+
+    if (parentId) {
+      const parentFolder = await prisma.folder.findFirst({
+        where: {
+          id: parentId,
+          userId: req.user.id,
+        },
+      });
+
+      if (!parentFolder) {
+        return res.status(404).render("error", {
+          title: "Folder Not Found",
+          message: "The parent folder doen't exist.",
+        });
+      }
+    }
+    res.render("newFolder", {
+      parentId: parentId || null,
+      error: null,
+    });
+  } catch (error) {
+    next(error);
+  }
 }
 
 async function createFolder(req, res, next) {
   try {
-    const { name } = req.body;
+    const { name, parentId } = req.body;
+
+    const existingFolder = await prisma.folder.findFirst({
+      where: {
+        name,
+        userId: req.user.id,
+        parentId: parentId || null,
+      },
+    });
+
+    if (existingFolder) {
+      return res.status(404).render("newFolder", {
+        parentId: parentId || null,
+        error: "A folder with this name already exists here.",
+      });
+    }
+
+    if (parentId) {
+      const parentFolder = await prisma.folder.findFirst({
+        where: {
+          id: parentId,
+          userId: req.user.id,
+        },
+      });
+
+      if (!parentFolder) {
+        return res.status(404).render("error", {
+          title: "Folder Not Found",
+          message: "The parent folder doen't exist.",
+        });
+      }
+    }
 
     await prisma.folder.create({
       data: {
         name,
         userId: req.user.id,
+        parentId: parentId || null,
       },
     });
-    res.redirect("/folders");
+    res.redirect(parentId ? `/folders/${parentId}` : "/folders");
   } catch (error) {
     next(error);
   }
@@ -40,13 +160,30 @@ async function deleteFolder(req, res, next) {
   try {
     const { id } = req.params;
 
+    const folder = await prisma.folder.findFirst({
+      where: {
+        id,
+        userId: req.user.id,
+      },
+      select: {
+        parentId: true,
+      },
+    });
+
+    if (!folder) {
+      return res.status(404).render("error", {
+        title: "Folder Not Found",
+        message: "The folder you're trying to rename doen't exist.",
+      });
+    }
+
     await prisma.folder.deleteMany({
       where: {
         id,
         userId: req.user.id,
       },
     });
-    res.redirect("/folders");
+    res.redirect(folder.parentId ? `/folders/${folder.parentId}` : "/folders");
   } catch (error) {
     next(error);
   }
@@ -57,6 +194,52 @@ async function renameFolder(req, res, next) {
     const { id } = req.params;
     const { name } = req.body;
 
+    const folder = await prisma.folder.findFirst({
+      where: {
+        id,
+        userId: req.user.id,
+      },
+      select: {
+        parentId: true,
+      },
+    });
+
+    if (!folder) {
+      return res.status(404).render("error", {
+        title: "Folder Not Found",
+        message: "The folder you're trying to rename doen't exist.",
+      });
+    }
+
+    const existingFolder = await prisma.folder.findFirst({
+      where: {
+        name,
+        userId: req.user.id,
+        parentId: folder.parentId,
+        id: {
+          not: id,
+        },
+      },
+    });
+
+    if (existingFolder) {
+      const folders = await prisma.folder.findMany({
+        where: {
+          userId: req.user.id,
+          parentId: folder.parentId,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      });
+
+      return res.status(400).render("folders", {
+        folders,
+        currentFolder: null,
+        error: "A folder with this name already exists here.",
+      });
+    }
+
     await prisma.folder.updateMany({
       where: {
         id,
@@ -66,7 +249,7 @@ async function renameFolder(req, res, next) {
         name,
       },
     });
-    res.redirect("/folders");
+    res.redirect(folder.parentId ? `/folders/${folder.parentId}` : "/folders");
   } catch (error) {
     next(error);
   }
@@ -78,4 +261,5 @@ module.exports = {
   createFolder,
   deleteFolder,
   renameFolder,
+  getFolderContents,
 };
