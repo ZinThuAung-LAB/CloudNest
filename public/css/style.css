@@ -163,3 +163,87 @@ input[type="file"] {
   margin-bottom: 16px;
   font-size: 14px;
 }
+
+.folder-list {
+  list-style: none;
+  padding: 0;
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.folder-item {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px 20px;
+}
+
+.folder-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.folder-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.folder-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.folder-actions form {
+  margin: 0;
+}
+
+.rename-form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.rename-form[hidden] {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .folder-row {
+    flex-wrap: wrap;
+  }
+
+  .folder-actions {
+    width: 100%;
+  }
+
+  .rename-form {
+    flex-wrap: wrap;
+  }
+}
+
+.folder-actions button {
+  min-width: 80px;
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+
+.folder-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.folder-actions form {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}

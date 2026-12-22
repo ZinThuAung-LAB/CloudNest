@@ -24,7 +24,7 @@
                 <button
                   type="button"
                   class="rename-toggle"
-                  onclick="toggleRename('<%= folder.id %>')"
+                  data-folder-id="<%= folder.id %>"
                 >
                   Rename
                 </button>
@@ -58,7 +58,8 @@
 
               <button
                 type="button"
-                onclick="toggleRename('<%= folder.id %>')"
+                class="cancel-rename"
+                data-folder-id="<%= folder.id %>"
               >
                 Cancel
               </button>
@@ -70,11 +71,5 @@
   </section>
 </main>
 
-<script>
-  function toggleRename(folderId) {
-    const form = document.getElementById(`rename-${folderId}`);
-    form.hidden = !form.hidden;
-  }
-</script>
-
+<script src="/js/folder.js" defer></script>
 <%- include("partials/footer") %>
