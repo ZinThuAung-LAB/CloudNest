@@ -19,4 +19,16 @@ document.addEventListener("DOMContentLoaded", () => {
       form.hidden = true;
     });
   });
+
+    const confirmationForms = document.querySelectorAll("[data-confirm]");
+
+  confirmationForms.forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      const message = form.dataset.confirm;
+
+      if (!confirm(message)) {
+        event.preventDefault();
+      }
+    });
+  });
 });

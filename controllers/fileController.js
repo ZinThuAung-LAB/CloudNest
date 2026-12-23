@@ -1,7 +1,6 @@
 const prisma = require("../db");
 const path = require("path");
 const fs = require("fs");
-const { title } = require("process");
 const fsPromises = require("fs").promises;
 
 async function getAllFiles(req, res, next) {
@@ -9,6 +8,14 @@ async function getAllFiles(req, res, next) {
     const files = await prisma.file.findMany({
       where: {
         userId: req.user.id,
+      },
+      include: {
+        folder: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
       },
       orderBy: {
         createdAt: "desc",
@@ -74,7 +81,7 @@ async function uploadFile(req, res, next) {
       },
     });
 
-    res.redirect(folderId ? `/folders/${folderId}` : "/files");
+    res.redirect(folderId ? `/folders/${folderId}` : "/folders");
   } catch (error) {
     next(error);
   }
@@ -145,7 +152,7 @@ async function deleteFile(req, res, next) {
       }
     }
 
-    res.redirect(file.folderId ? `/folders/${file.folderId}` : "/files");
+    res.redirect(file.folderId ? `/folders/${file.folderId}` : "/folders");
   } catch (error) {
     next(error);
   }
