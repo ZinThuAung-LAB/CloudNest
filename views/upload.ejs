@@ -4,6 +4,10 @@
   <h1>Upload a File</h1>
   <p>Select a file from your device to upload to CloudNest.</p>
 
+  <% if(error) { %>
+    <p class="error-message"><%= error %></p>
+  <% } %>
+
   <form action="/files/upload" method="POST" enctype="multipart/form-data">
     <div class="form-group">
       <label for="file">Choose File</label>

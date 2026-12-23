@@ -7,7 +7,23 @@
   <a href="/files/upload" class="button">+ Upload New File</a>
 
   <section>
+    <% if(files.length === 0) { %>
     <p>You haven't uploaded any files yet.</p>
+    <% } else { %>
+      <% files.forEach(function(file) { %>
+        <article class="file-item">
+          <h3><%= file.originalName %></h3>
+
+          <p>Type: <%= file.mimeType %></p>
+
+          <p>Size: <%= (file.size /1024).toFixed(2) %> KB</p>
+
+          <p>Uploaded : <%= new Date(file.createdAt).toLocaleString() %> </p>
+
+          <a href="/files/<%= file.id %>/download">Download</a>
+        </article>
+      <% }) %>
+    <% } %>
   </section>
 </main>
 
