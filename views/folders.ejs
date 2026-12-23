@@ -32,6 +32,11 @@
   + Create New Folder
   </a>
 
+  <a href="/files/upload<%= currentFolder ? `?folderId=${currentFolder.id}` : '' %>"
+    class="button">
+  + Upload New File
+  </a>
+
   <section>
     <% if (folders.length === 0) { %>
       <p>You haven't created any folders yet.</p>
@@ -89,6 +94,34 @@
                 Cancel
               </button>
             </form>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </section>
+  <section>
+    <h2>Files</h2>
+
+    <% if (files.length === 0 && currentFolder) { %>
+      <p>No files in this folder yet.</p>
+    <% } else if (files.length > 0) { %>
+      <ul class="file-list">
+        <% files.forEach(function(file) { %>
+          <li class="file-item">
+            <div>
+              <strong><%= file.originalName %></strong>
+              <p>Type: <%= file.mimeType %></p>
+              <p>Size: <%= (file.size / 1024).toFixed(2) %> KB</p>
+              <p>Uploaded: <%= new Date(file.createdAt).toLocaleString() %></p>
+            </div>
+
+            <div class="file-actions">
+              <a href="/files/<%= file.id %>/download">Download</a>
+
+              <form action="/files/<%= file.id %>/delete" method="POST">
+                <button type="submit" class="delete-button">Delete</button>
+              </form>
+            </div>
           </li>
         <% }) %>
       </ul>

@@ -11,7 +11,24 @@ async function getAllFolders(req, res, next) {
         createdAt: "desc",
       },
     });
-    res.render("folders", { folders, currentFolder: null, error: null });
+
+    const files = await prisma.file.findMany({
+      where: {
+        userId: req.user.id,
+        folderId: null,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    res.render("folders", {
+      folders,
+      files,
+      currentFolder: null,
+      breadcrumbs: [],
+      error: null,
+    });
   } catch (error) {
     next(error);
   }
@@ -28,6 +45,11 @@ async function getFolderContents(req, res, next) {
       },
       include: {
         children: {
+          orderBy: {
+            createdAt: "desc",
+          },
+        },
+        files: {
           orderBy: {
             createdAt: "desc",
           },
@@ -71,6 +93,7 @@ async function getFolderContents(req, res, next) {
 
     res.render("folders", {
       folders: folder.children,
+      files: folder.files,
       currentFolder: folder,
       breadcrumbs,
       error: null,
@@ -235,7 +258,9 @@ async function renameFolder(req, res, next) {
 
       return res.status(400).render("folders", {
         folders,
+        files: [],
         currentFolder: null,
+        breadcrumbs: [],
         error: "A folder with this name already exists here.",
       });
     }

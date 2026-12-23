@@ -1,6 +1,7 @@
 const prisma = require("../db");
 const path = require("path");
 const fs = require("fs");
+const { title } = require("process");
 const fsPromises = require("fs").promises;
 
 async function getAllFiles(req, res, next) {
@@ -23,7 +24,11 @@ async function getAllFiles(req, res, next) {
 }
 
 function getUploadPage(req, res) {
-  res.render("upload", { error: null });
+  const { folderId } = req.query;
+  res.render("upload", {
+    error: null,
+    folderId: folderId || null,
+  });
 }
 
 async function uploadFile(req, res, next) {
@@ -36,6 +41,28 @@ async function uploadFile(req, res, next) {
 
     const { originalname, filename, mimetype, size } = req.file;
 
+    const { folderId } = req.body;
+
+    if (folderId) {
+      const folder = await prisma.folder.findFirst({
+        where: {
+          id: folderId,
+          userId: req.user.id,
+        },
+      });
+
+      if (!folder) {
+        await fsPromises.unlink(
+          path.join(__dirname, "..", "uploads", filename),
+        );
+
+        return res.status(404).render("error", {
+          title: "Folder Not Found",
+          message: "The selected folder doesn't exist.",
+        });
+      }
+    }
+
     await prisma.file.create({
       data: {
         originalName: originalname,
@@ -43,10 +70,11 @@ async function uploadFile(req, res, next) {
         mimeType: mimetype,
         size,
         userId: req.user.id,
+        folderId: folderId || null,
       },
     });
 
-    res.redirect("/files");
+    res.redirect(folderId ? `/folders/${folderId}` : "/files");
   } catch (error) {
     next(error);
   }
@@ -117,7 +145,7 @@ async function deleteFile(req, res, next) {
       }
     }
 
-    res.redirect("/files");
+    res.redirect(file.folderId ? `/folders/${file.folderId}` : "/files");
   } catch (error) {
     next(error);
   }
