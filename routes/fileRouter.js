@@ -5,6 +5,30 @@ const upload = require("../config/multer");
 
 const fileRouter = Router();
 
+function handleUpload(req, res, next) {
+  upload.single("file")(req, res, (error) => {
+    if (!error) {
+      return next();
+    }
+
+    if (error.code === "LIMIT_FILE_SIZE") {
+      return res.status(400).render("upload", {
+        error: "File size cannot exceed 10 MB.",
+        folderId: req.body.folderId || null,
+      });
+    }
+
+    if (error.message === "Unsupported file type.") {
+      return res.status(400).render("upload", {
+        error: error.message,
+        folderId: req.body.folderId || null,
+      });
+    }
+
+    next(error);
+  });
+}
+
 fileRouter.get("/", ensureAuthenticated, fileController.getAllFiles);
 
 fileRouter.get(
@@ -17,7 +41,7 @@ fileRouter.get("/upload", ensureAuthenticated, fileController.getUploadPage);
 fileRouter.post(
   "/upload",
   ensureAuthenticated,
-  upload.single("file"),
+  handleUpload,
   fileController.uploadFile,
 );
 

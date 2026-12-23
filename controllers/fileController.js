@@ -1,6 +1,8 @@
 const prisma = require("../db");
 const path = require("path");
 const fs = require("fs");
+const { title } = require("process");
+const { error } = require("console");
 const fsPromises = require("fs").promises;
 
 async function getAllFiles(req, res, next) {
@@ -68,6 +70,26 @@ async function uploadFile(req, res, next) {
           message: "The selected folder doesn't exist.",
         });
       }
+    }
+
+    const existingFile = await prisma.file.findFirst({
+      where: {
+        userId: req.user.id,
+        folderId: folderId || null,
+        originalName: {
+          equals: originalname,
+          mode: "insensitive",
+        },
+      },
+    });
+
+    if (existingFile) {
+      await fsPromises.unlink(path.join(__dirname, "..", "uploads", filename));
+
+      return res.status(400).render("upload", {
+        error: "A file with this name already exists in this location.",
+        folderId: folderId || null,
+      });
     }
 
     await prisma.file.create({
