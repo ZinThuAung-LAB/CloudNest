@@ -158,10 +158,78 @@ async function deleteFile(req, res, next) {
   }
 }
 
+async function renameFile(req, res, next) {
+  try {
+    const { id } = req.params;
+    const { newName } = req.body;
+
+    const file = await prisma.file.findFirst({
+      where: {
+        id,
+        userId: req.user.id,
+      },
+    });
+
+    if (!file) {
+      return res.status(404).render("error", {
+        title: "File Not Found",
+        message: "The file you're trying to rename doesn't exist.",
+      });
+    }
+
+    const trimmedName = newName?.trim();
+
+    if (!trimmedName) {
+      return res.status(400).render("error", {
+        title: "Invalid Filename",
+        message: "The filename cannot be empty",
+      });
+    }
+
+    const existingFile = await prisma.file.findFirst({
+      where: {
+        userId: req.user.id,
+        folderId: file.folderId,
+        originalName: {
+          equals: trimmedName,
+          mode: "insensitive",
+        },
+        id: {
+          not: file.id,
+        },
+      },
+    });
+
+    if (existingFile) {
+      const message = "A file with this name already exists in this location.";
+
+      return res.redirect(
+        file.folderId
+          ? `/folders/${file.folderId}?error=${encodeURIComponent(message)}`
+          : `/folders?error=${encodeURIComponent(message)}`,
+      );
+    }
+
+    await prisma.file.update({
+      where: {
+        id: file.id,
+      },
+      data: {
+        originalName: trimmedName,
+      },
+    });
+
+    res.redirect(file.folderId ? `/folders/${file.folderId}` : "/folders");
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   getAllFiles,
   getUploadPage,
   uploadFile,
   downloadFile,
   deleteFile,
+  renameFile,
 };

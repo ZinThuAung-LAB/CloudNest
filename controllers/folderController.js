@@ -27,7 +27,7 @@ async function getAllFolders(req, res, next) {
       files,
       currentFolder: null,
       breadcrumbs: [],
-      error: null,
+      error: req.query.error || null,
     });
   } catch (error) {
     next(error);
@@ -96,7 +96,7 @@ async function getFolderContents(req, res, next) {
       files: folder.files,
       currentFolder: folder,
       breadcrumbs,
-      error: null,
+      error: req.query.error || null,
     });
   } catch (error) {
     next(error);

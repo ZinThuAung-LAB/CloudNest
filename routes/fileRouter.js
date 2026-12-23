@@ -23,4 +23,6 @@ fileRouter.post(
 
 fileRouter.post("/:id/delete", ensureAuthenticated, fileController.deleteFile);
 
+fileRouter.post("/:id/rename", ensureAuthenticated, fileController.renameFile);
+
 module.exports = fileRouter;

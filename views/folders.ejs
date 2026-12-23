@@ -119,10 +119,28 @@
             <div class="file-actions">
               <a href="/files/<%= file.id %>/download">Download</a>
 
+              <button type="button" class="file-rename-toggle" data-file-id="<%= file.id %>">Rename</button>
+
               <form action="/files/<%= file.id %>/delete" method="POST" data-confirm="Are you sure you want to permanently delete this file?">
                 <button type="submit" class="delete-button">Delete</button>
               </form>
             </div>
+
+            <form id="rename-file-<%= file.id %>"
+              class="rename-form"
+              action="/files/<%= file.id %>/rename"
+              method="POST"
+              hidden
+              novalidate
+              >
+              <input type="text" name="newName" value="<%= file.originalName %>" required />
+
+              <button type="submit">Save</button>
+
+              <button type="button" class="file-cancel-rename" data-file-id="<%= file.id %>">
+                Cancel
+              </button>
+            </form>
           </li>
         <% }) %>
       </ul>
