@@ -7,7 +7,11 @@ const fileRouter = Router();
 
 fileRouter.get("/", ensureAuthenticated, fileController.getAllFiles);
 
-fileRouter.get("/:id/download", ensureAuthenticated, fileController.downloadFile);
+fileRouter.get(
+  "/:id/download",
+  ensureAuthenticated,
+  fileController.downloadFile,
+);
 
 fileRouter.get("/upload", ensureAuthenticated, fileController.getUploadPage);
 fileRouter.post(
@@ -16,5 +20,7 @@ fileRouter.post(
   upload.single("file"),
   fileController.uploadFile,
 );
+
+fileRouter.post("/:id/delete", ensureAuthenticated, fileController.deleteFile);
 
 module.exports = fileRouter;

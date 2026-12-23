@@ -1,6 +1,7 @@
 const prisma = require("../db");
 const path = require("path");
 const fs = require("fs");
+const fsPromises = require("fs").promises;
 
 async function getAllFiles(req, res, next) {
   try {
@@ -83,9 +84,49 @@ async function downloadFile(req, res, next) {
   }
 }
 
+async function deleteFile(req, res, next) {
+  try {
+    const { id } = req.params;
+    const file = await prisma.file.findFirst({
+      where: {
+        id,
+        userId: req.user.id,
+      },
+    });
+
+    if (!file) {
+      return res.status(404).render("error", {
+        title: "File Not Found",
+        message: "The file you're trying to delete doesn't exist.",
+      });
+    }
+
+    const filePath = path.join(__dirname, "..", "uploads", file.storedName);
+
+    await prisma.file.delete({
+      where: {
+        id: file.id,
+      },
+    });
+
+    try {
+      await fsPromises.unlink(filePath);
+    } catch (error) {
+      if (error.code !== "ENOENT") {
+        throw error;
+      }
+    }
+
+    res.redirect("/files");
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   getAllFiles,
   getUploadPage,
   uploadFile,
   downloadFile,
+  deleteFile,
 };
