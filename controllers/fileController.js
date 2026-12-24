@@ -1,9 +1,9 @@
 const prisma = require("../db");
 const path = require("path");
 const fs = require("fs");
-const { title } = require("process");
 const { error } = require("console");
 const fsPromises = require("fs").promises;
+const STORAGE_LIMIT = 100 * 1024 * 1024;
 
 async function getAllFiles(req, res, next) {
   try {
@@ -49,8 +49,27 @@ async function uploadFile(req, res, next) {
     }
 
     const { originalname, filename, mimetype, size } = req.file;
-
     const { folderId } = req.body;
+    const storage = await prisma.file.aggregate({
+      where: {
+        userId: req.user.id,
+      },
+      _sum: {
+        size: true,
+      },
+    });
+
+    const storageUsed = storage._sum.size || 0;
+
+    if (storageUsed + size > STORAGE_LIMIT) {
+      await fsPromises.unlink(path.join(__dirname, "..", "uploads", filename));
+
+      return res.status(400).render("upload", {
+        error:
+          "Storage limit exceeded. Your account has a maximum storage capacity of 100MB.",
+        folderId: folderId || null,
+      });
+    }
 
     if (folderId) {
       const folder = await prisma.folder.findFirst({

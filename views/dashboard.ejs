@@ -5,6 +5,20 @@
   <p>Welcome to your personal file management space.</p>
 
   <section>
+    <h2>Storage Usage</h2>
+
+    <p>
+      Total Storage Used:
+      <strong>
+        <%= storageUsed >= 1024 * 1024
+        ? `${(storageUsed / (1024 * 1024)).toFixed(2)} MB`
+        : `${(storageUsed / 1024).toFixed(2)} KB`
+        %>
+      </strong>
+    </p>
+  </section>
+
+  <section>
     <h2>Quick Actions</h2>
 
     <ul>

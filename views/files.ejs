@@ -18,7 +18,11 @@
 
           <p>Location: <%= file.folder ? file.folder.name : "My Drive (Root)" %></p>
 
-          <p>Size: <%= (file.size /1024).toFixed(2) %> KB</p>
+          <p>Size: <%= file.size >= 1024 * 1024
+            ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+            : `${(file.size / 1024).toFixed(2)} KB` 
+          %> 
+          </p>
 
           <p>Uploaded : <%= new Date(file.createdAt).toLocaleString() %> </p>
 
