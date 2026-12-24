@@ -25,18 +25,19 @@
 
   <p>Organize your files into folders.</p>
 
-  <% if (shareUrl) { %>
-    <section class="share-link-section">
-      <h2>Folder successfully shared!</h2>
+  <% if (shareLinks.length > 0) { %>
+    <section class="share-links">
+      <h2>Active Share Links</h2>
 
-      <p>Anyone with this link can view and download files in the shared folder.</p>
-
-      <input 
-        type="text"
-        id="share-link"
-        value="<%= shareUrl %>"
-        readonly
-      />
+      <% shareLinks.forEach(function(link) { %>
+        <div class="share-link-item">
+          <input type="text" value="<%= link.url %>" readonly>
+          <p>
+            Expires:
+            <%= new Date(link.expiresAt).toLocaleString() %>
+          </p>
+        </div>
+      <% }) %>
     </section>
   <% } %>
 

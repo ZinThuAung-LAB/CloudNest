@@ -28,7 +28,7 @@ async function getAllFolders(req, res, next) {
       currentFolder: null,
       breadcrumbs: [],
       error: req.query.error || null,
-      shareUrl: null,
+      shareLinks: [],
     });
   } catch (error) {
     next(error);
@@ -92,15 +92,34 @@ async function getFolderContents(req, res, next) {
       parentId = parent.parentId;
     }
 
+    const shareLinks = await prisma.sharedLink.findMany({
+      where: {
+        folderId: folder.id,
+        expiresAt: {
+          gt: new Date(),
+        },
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+      select: {
+        id: true,
+        token: true,
+        expiresAt: true,
+        createdAt: true,
+      },
+    });
+
     res.render("folders", {
       folders: folder.children,
       files: folder.files,
       currentFolder: folder,
       breadcrumbs,
       error: req.query.error || null,
-      shareUrl: req.query.shareToken
-        ? `${req.protocol}://${req.get("host")}/share/${encodeURIComponent(req.query.shareToken)}`
-        : null,
+      shareLinks: shareLinks.map((link) => ({
+        ...link,
+        url: `${req.protocol}://${req.get("host")}/share/${encodeURIComponent(link.token)}`,
+      })),
     });
   } catch (error) {
     next(error);
@@ -266,6 +285,7 @@ async function renameFolder(req, res, next) {
         currentFolder: null,
         breadcrumbs: [],
         error: "A folder with this name already exists here.",
+        shareLinks: [],
       });
     }
 
