@@ -1,7 +1,7 @@
 const { Router } = require("express");
 const folderController = require("../controllers/folderController");
 const ensureAuthenticated = require("../middleware/ensureAuthenticated");
-const { folder } = require("../db");
+const shareController = require("../controllers/shareController");
 
 const folderRouter = Router();
 
@@ -30,6 +30,12 @@ folderRouter.post(
   "/:id/rename",
   ensureAuthenticated,
   folderController.renameFolder,
+);
+
+folderRouter.post(
+  "/:id/share",
+  ensureAuthenticated,
+  shareController.createShareLink,
 );
 
 module.exports = folderRouter;

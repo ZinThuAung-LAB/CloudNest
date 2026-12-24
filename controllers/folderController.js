@@ -28,6 +28,7 @@ async function getAllFolders(req, res, next) {
       currentFolder: null,
       breadcrumbs: [],
       error: req.query.error || null,
+      shareUrl: null,
     });
   } catch (error) {
     next(error);
@@ -97,6 +98,9 @@ async function getFolderContents(req, res, next) {
       currentFolder: folder,
       breadcrumbs,
       error: req.query.error || null,
+      shareUrl: req.query.shareToken
+        ? `${req.protocol}://${req.get("host")}/share/${encodeURIComponent(req.query.shareToken)}`
+        : null,
     });
   } catch (error) {
     next(error);

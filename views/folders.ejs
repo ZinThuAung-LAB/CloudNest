@@ -25,6 +25,21 @@
 
   <p>Organize your files into folders.</p>
 
+  <% if (shareUrl) { %>
+    <section class="share-link-section">
+      <h2>Folder successfully shared!</h2>
+
+      <p>Anyone with this link can view and download files in the shared folder.</p>
+
+      <input 
+        type="text"
+        id="share-link"
+        value="<%= shareUrl %>"
+        readonly
+      />
+    </section>
+  <% } %>
+
   <a
   href="/folders/new<%= currentFolder ? `?parentId=${currentFolder.id}` : '' %>"
   class="button"
@@ -58,6 +73,16 @@
                 >
                   Rename
                 </button>
+
+                <form action="/folders/<%= folder.id %>/share" method="POST">
+                  <select name="expirationDays" aria-label="Share link expiration">
+                    <option value="1">1 day</option>
+                    <option value="7">7 days</option>
+                    <option value="30">30 days</option>
+                  </select>
+
+                  <button type="submit">Share</button>
+                </form>
 
                 <form
                   action="/folders/<%= folder.id %>/delete"
