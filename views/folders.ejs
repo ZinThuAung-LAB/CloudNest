@@ -31,7 +31,17 @@
 
       <% shareLinks.forEach(function(link) { %>
         <div class="share-link-item">
-          <input type="text" value="<%= link.url %>" readonly>
+          <div class="share-link-row">
+            <input type="text" value="<%= link.url %>" readonly class="share-link-input">
+            <button type="button" class="copy-share-link" data-share-url="<%= link.url %>">
+              Copy Link
+            </button>
+            <form action="/share/<%= link.id %>/revoke" method="POST"
+              data-confirm="Are you sure you want to revoke this share link? Anyone using it will lose access.">
+              <button type="submit" class="delete-button">Revoke</button>
+            </form>
+          </div>
+          
           <p>
             Expires:
             <%= new Date(link.expiresAt).toLocaleString() %>

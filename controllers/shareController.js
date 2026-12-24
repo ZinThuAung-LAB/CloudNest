@@ -233,8 +233,44 @@ async function downloadSharedFile(req, res, next) {
   }
 }
 
+async function revokeShareLink(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    const shareLink = await prisma.sharedLink.findFirst({
+      where: {
+        id,
+        folder: {
+          is: {
+            userId: req.user.id,
+          },
+        },
+      },
+    });
+
+    if (!shareLink) {
+      return res.status(404).render("error", {
+        title: "Share Link Not Found",
+        message:
+          "The share link doesn't exist or you don't have permission to revoke it.",
+      });
+    }
+
+    await prisma.sharedLink.delete({
+      where: {
+        id: shareLink.id,
+      },
+    });
+
+    res.redirect(`/folders/${shareLink.folderId}`);
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   createShareLink,
   getSharedFolder,
   downloadSharedFile,
+  revokeShareLink,
 };

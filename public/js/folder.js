@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const cancelButtons = document.querySelectorAll(".cancel-rename");
   const fileRenameButtons = document.querySelectorAll(".file-rename-toggle");
   const fileCancelButtons = document.querySelectorAll(".file-cancel-rename");
+  const copyButtons = document.querySelectorAll(".copy-share-link");
 
   renameButtons.forEach((button) => {
     button.addEventListener("click", () => {
@@ -48,6 +49,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!confirm(message)) {
         event.preventDefault();
+      }
+    });
+  });
+
+  copyButtons.forEach((button) => {
+    button.addEventListener("click", async () => {
+      const shareUrl = button.dataset.shareUrl;
+
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+
+        const originalText = button.textContent;
+        button.textContent = "Copied!";
+
+        setTimeout(() => {
+          button.textContent = originalText;
+        }, 2000);
+      } catch (error) {
+        console.error("Failed to copy share link:", error);
+        alert("Unable to copy the link. Please copy it manually.");
       }
     });
   });
