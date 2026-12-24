@@ -14,6 +14,7 @@ const authRouter = require("./routes/authRouter");
 const dashboardRouter = require("./routes/dashboardRouter");
 const folderRouter = require("./routes/folderRouter");
 const fileRouter = require("./routes/fileRouter");
+const shareRouter = require("./routes/shareRouter");
 
 app.use(helmet());
 
@@ -56,6 +57,7 @@ app.use("/auth", authRouter);
 app.use("/dashboard", dashboardRouter);
 app.use("/folders", folderRouter);
 app.use("/files", fileRouter);
+app.use("/share", shareRouter);
 
 app.use((req, res, next) => {
   res.status(404).render("error", {

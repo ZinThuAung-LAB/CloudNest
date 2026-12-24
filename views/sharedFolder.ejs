@@ -1,0 +1,54 @@
+<%- include("partials/head", {title: `${folder.name} | Shared Folder | CloudNest` }) %>
+
+<main>
+    <h1><%= folder.name %></h1>
+
+    <p>This folder was shared with you through CloudNest.</p>
+
+    <section>
+        <h2>Folders</h2>
+
+        <% if (folder.children.length === 0) { %>
+            <p>No subfolders.</p>
+        <% } else { %>
+            <ul class="folder-list">
+                <% folder.children.forEach(function(child) { %>
+                    <li class="folder-item">
+                        <a href="/share/<%= token %>/folder/<%= child.id %>">
+                          📁 <strong><%= child.name %></strong>
+                        </a>
+                    </li>
+                <% }) %>
+            </ul>
+        <% } %>
+    </section>
+
+    <section>
+        <h2>Files</h2>
+
+        <% if (folder.files.length === 0) { %>
+            <p>No files in this folder.</p>
+        <% } else { %>
+          <ul class="file-list">
+            <% folder.files.forEach(function(file) { %>
+                <li class="file-item">
+                    <div>
+                        <strong><%= file.originalName %></strong>
+                        <p>Type: <%= file.mimeType %></p>
+                        <p>Size: <%= (file.size / 1024).toFixed(2) %> KB</p>
+                        <p>Uploaded: <%= new Date(file.createdAt).toLocaleString() %></p>
+                    </div>
+
+                    <div class="file-actions">
+                        <a href="/share/<%= token %>/files/<%= file.id %>/download">
+                            Download
+                        </a>
+                    </div>
+                </li>
+            <% }) %>
+          </ul>
+        <% } %>
+    </section>
+</main>
+
+<%- include("partials/footer") %>
