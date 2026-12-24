@@ -1,41 +1,124 @@
+/* ========================================
+   1. Global Styles
+======================================== */
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: Arial, sans-serif;
   margin: 0;
-  padding: 40px;
+  padding: 0;
+  font-family: Arial, sans-serif;
   background-color: #f5f7fa;
   color: #1f2937;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
 }
 
 h1 {
   color: #2563eb;
+  font-size: 30px;
+  margin-bottom: 12px;
 }
 
-nav {
+h2 {
+  font-size: 21px;
+  margin-bottom: 16px;
+}
+
+a {
+  color: #2563eb;
+}
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 7px;
+  background-color: #2563eb;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+button:hover,
+.button:hover {
+  background-color: #1d4ed8;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+input,
+select {
+  font: inherit;
+}
+
+/* ========================================
+   2. Header Navigation
+======================================== */
+
+body > nav {
   display: flex;
   align-items: center;
   gap: 24px;
-  padding: 16px 24px;
-  margin: -40px -40px 40px;
+  min-height: 64px;
+  padding: 12px 32px;
   background-color: #ffffff;
   border-bottom: 1px solid #e5e7eb;
 }
 
-nav a {
+body > nav a {
   color: #374151;
   text-decoration: none;
   font-weight: 500;
 }
 
-nav a:first-child {
-  color: #2563eb;
-  font-size: 20px;
-  font-weight: bold;
+body > nav a:first-child {
   margin-right: auto;
+  color: #2563eb;
+  font-size: 21px;
+  font-weight: 700;
 }
 
-nav a:hover {
+body > nav a:hover {
   color: #2563eb;
 }
+
+/* ========================================
+   3. Main Content
+======================================== */
+
+main {
+  width: min(1100px, calc(100% - 48px));
+  margin: 36px auto;
+}
+
+main > p {
+  line-height: 1.6;
+}
+
+/* ========================================
+   4. Authentication Pages
+======================================== */
 
 .auth-container {
   max-width: 420px;
@@ -48,12 +131,33 @@ nav a:hover {
 }
 
 .auth-container h1 {
-  margin-top: 0;
   margin-bottom: 8px;
 }
 
 .auth-container > p {
   color: #6b7280;
+}
+
+.auth-container a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.auth-container a:hover {
+  text-decoration: underline;
+}
+
+.auth-container button {
+  width: 100%;
+}
+
+/* ========================================
+   5. Forms and Inputs
+======================================== */
+
+main > form {
+  max-width: 480px;
+  margin-top: 24px;
 }
 
 .form-group {
@@ -67,117 +171,93 @@ nav a:hover {
   font-weight: 600;
 }
 
-.form-group input {
+.form-group input,
+.form-group select {
+  width: 100%;
   padding: 12px;
   border: 1px solid #d1d5db;
-  border-radius: 6px;
+  border-radius: 7px;
+  background-color: #ffffff;
   font-size: 15px;
 }
 
-.form-group input:focus {
-  outline: 2px solid #2563eb;
+.form-group input:focus,
+.form-group select:focus {
   border-color: #2563eb;
 }
 
-.auth-container button {
-  width: 100%;
-  padding: 12px;
-  background-color: #2563eb;
-  color: #ffffff;
-  border: none;
-  border-radius: 6px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.auth-container button:hover {
-  background-color: #1d4ed8;
-}
-
-.auth-container a {
-  color: #2563eb;
-  text-decoration: none;
-}
-
-.auth-container a:hover {
-  text-decoration: underline;
-}
-
-button,
-.button {
-  display: inline-block;
-  padding: 10px 18px;
-  background-color: #2563eb;
-  color: #ffffff;
-  border: none;
-  border-radius: 6px;
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-button:hover,
-.button:hover {
-  background-color: #1d4ed8;
-}
-
-main {
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
-main h1 {
-  margin-bottom: 12px;
-}
-
-main p {
-  line-height: 1.6;
-}
-
-main form {
-  max-width: 480px;
-  margin-top: 24px;
-}
-
-main form .form-group input {
-  width: 100%;
-  box-sizing: border-box;
-}
-
-main form button {
+main > form button {
   margin-top: 8px;
 }
 
 input[type="file"] {
+  padding: 10px;
   background-color: #ffffff;
   cursor: pointer;
 }
 
+/* ========================================
+   6. Error Messages
+======================================== */
+
 .error-message {
-  color: #dc2626;
-  background-color: #fee2e2;
   padding: 10px 12px;
-  border-radius: 6px;
   margin-bottom: 16px;
+  border-radius: 7px;
+  background-color: #fee2e2;
+  color: #dc2626;
   font-size: 14px;
 }
 
+/* ========================================
+   7. Breadcrumb Navigation
+======================================== */
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 20px;
+  margin: 12px 0 20px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.breadcrumbs a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+/* ========================================
+   8. Folder List
+======================================== */
+
 .folder-list {
-  list-style: none;
-  padding: 0;
-  margin-top: 24px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding: 0;
+  margin: 24px 0;
+  list-style: none;
 }
 
 .folder-item {
-  background-color: #f8fafc;
+  padding: 16px 20px;
+  background-color: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
-  padding: 16px 20px;
+  transition: border-color 0.2s ease;
+}
+
+.folder-item:hover {
+  border-color: #bfdbfe;
 }
 
 .folder-row {
@@ -191,86 +271,288 @@ input[type="file"] {
   display: flex;
   align-items: center;
   gap: 10px;
-}
-
-.folder-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.folder-actions form {
-  margin: 0;
-}
-
-.rename-form {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 14px;
-}
-
-.rename-form[hidden] {
-  display: none;
-}
-
-@media (max-width: 600px) {
-  .folder-row {
-    flex-wrap: wrap;
-  }
-
-  .folder-actions {
-    width: 100%;
-  }
-
-  .rename-form {
-    flex-wrap: wrap;
-  }
-}
-
-.folder-actions button {
-  min-width: 80px;
-  margin: 0;
-  padding: 8px 14px;
-  font-size: 14px;
-}
-
-.folder-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-.folder-actions form {
-  display: flex;
-  align-items: center;
-  margin: 0;
-}
-
-.folder-name {
-  text-decoration: none;
   color: inherit;
+  text-decoration: none;
 }
 
 .folder-name:hover {
   color: #2563eb;
 }
 
-.breadcrumbs {
+.folder-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.folder-actions form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.folder-actions select {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background-color: #ffffff;
+  font-size: 13px;
+}
+
+.folder-actions button {
+  min-width: 80px;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.rename-form {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 12px 0 20px;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.rename-form input {
+  min-width: 180px;
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+
+.rename-form button {
+  margin: 0;
+}
+
+.rename-form[hidden] {
+  display: none;
+}
+
+/* ========================================
+   9. Active Share Links
+======================================== */
+
+.share-links {
+  margin: 28px 0;
+}
+
+.share-links h2 {
+  margin-bottom: 16px;
+}
+
+.share-link-item {
+  padding: 18px;
+  margin-bottom: 14px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.share-link-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.share-link-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  background-color: #f8fafc;
+  color: #475569;
   font-size: 14px;
 }
 
-.breadcrumbs a {
-  color: #2563eb;
+.share-link-row form {
+  display: flex;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.share-link-row button {
+  white-space: nowrap;
+  margin: 0;
+}
+
+.share-link-row .delete-button {
+  background-color: #dc2626;
+}
+
+.share-link-row .delete-button:hover {
+  background-color: #b91c1c;
+}
+
+.share-link-item > p {
+  margin: 12px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+/* ========================================
+   10. File List
+======================================== */
+
+.file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  margin: 20px 0;
+  list-style: none;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px 20px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.file-item p {
+  margin: 4px 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.file-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.file-actions a {
+  font-size: 14px;
+  font-weight: 600;
   text-decoration: none;
 }
 
-.breadcrumbs a:hover {
-  text-decoration: underline;
+.file-actions form {
+  margin: 0;
+}
+
+.file-actions button {
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+/* ========================================
+   11. Destructive Actions
+======================================== */
+
+.delete-button {
+  background-color: #dc2626;
+}
+
+.delete-button:hover {
+  background-color: #b91c1c;
+}
+
+/* ========================================
+   12. Responsive Layout
+======================================== */
+
+@media (max-width: 768px) {
+  body > nav {
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 12px 20px;
+  }
+
+  main {
+    width: calc(100% - 32px);
+    margin: 24px auto;
+  }
+
+  .folder-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .folder-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .file-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .share-link-row {
+    flex-wrap: wrap;
+  }
+
+  .share-link-input {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  body > nav {
+    gap: 12px;
+    padding: 12px 16px;
+  }
+
+  body > nav a {
+    font-size: 13px;
+  }
+
+  body > nav a:first-child {
+    font-size: 19px;
+  }
+
+  main {
+    width: calc(100% - 24px);
+    margin: 20px auto;
+  }
+
+  h1 {
+    font-size: 25px;
+  }
+
+  .auth-container {
+    margin: 32px auto;
+    padding: 24px;
+  }
+
+  .folder-item,
+  .file-item {
+    padding: 14px;
+  }
+
+  .folder-actions {
+    gap: 8px;
+  }
+
+  .folder-actions form {
+    flex-wrap: wrap;
+  }
+
+  .share-link-item {
+    padding: 14px;
+  }
+
+  .share-link-row > button,
+  .share-link-row form,
+  .share-link-row form button {
+    flex: 1;
+  }
+
+  .rename-form input {
+    flex-basis: 100%;
+  }
 }
