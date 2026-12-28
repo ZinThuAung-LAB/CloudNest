@@ -28,6 +28,18 @@
         Smallest First
       </option>
     </select>
+    <select name="type" class="file-type">
+      <option value="all" <%= type === "all" ? "selected" : "" %>>
+        All files
+      </option>
+      <option value="images" <%= type === "images" ? "selected" : "" %>>
+        Images
+      </option>
+      <option value="documents" <%= type === "documents" ? "selected" : "" %>>
+        Documents
+      </option>
+    </select>
+    
     <button type="submit">Search</button>
 
     <% if (search) { %>
@@ -37,8 +49,8 @@
 
   <section>
     <% if(files.length === 0) { %>
-      <% if (search) { %>
-        <p>No file found matching "<%= search %>".</p>
+      <% if (search || type !== "all") { %>
+        <p>No file found match your current search or filter".</p>
       <% } else { %>
         <p>You haven't uploaded any files yet.</p>
       <% } %>

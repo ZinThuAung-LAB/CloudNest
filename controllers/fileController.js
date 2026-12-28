@@ -6,7 +6,7 @@ const STORAGE_LIMIT = 100 * 1024 * 1024;
 
 async function getAllFiles(req, res, next) {
   try {
-    const { search, sortBy } = req.query;
+    const { search, sortBy, type } = req.query;
     const sortOptions = {
       newest: { createdAt: "desc" },
       oldest: { createdAt: "asc" },
@@ -16,6 +16,27 @@ async function getAllFiles(req, res, next) {
       "size-asc": { size: "asc" },
     };
 
+    const typeFilters = {
+      images: {
+        mimeType: {
+          startsWith: "image/",
+        },
+      },
+      documents: {
+        mimeType: {
+          in: [
+            "application/pdf",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.ms-excel",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            "text/plain",
+          ],
+        },
+      },
+    };
+
+    const selectedType = typeFilters[type] ? type : "all";
     const orderBy = sortOptions[sortBy] || sortOptions.newest;
 
     const files = await prisma.file.findMany({
@@ -27,6 +48,7 @@ async function getAllFiles(req, res, next) {
             mode: "insensitive",
           },
         }),
+        ...(selectedType !== "all" && typeFilters[selectedType]),
       },
       include: {
         folder: {
@@ -43,6 +65,7 @@ async function getAllFiles(req, res, next) {
       files,
       search: search || "",
       sortBy: sortOptions[sortBy] ? sortBy : "newest",
+      type: selectedType,
     });
   } catch (error) {
     next(error);

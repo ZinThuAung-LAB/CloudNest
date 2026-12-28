@@ -7,3 +7,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 });
+
+const typeSelect = document.querySelector(".file-type");
+
+if (typeSelect) {
+  typeSelect.addEventListener("change", () => {
+    typeSelect.form.submit();
+  });
+}
