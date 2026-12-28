@@ -6,9 +6,42 @@
 
   <a href="/files/upload" class="button">+ Upload New File</a>
 
+  <form action="/files" method="GET" class="file-search-form">
+    <input type="search" name="search" placeholder="Search file by name..." value="<%= search %>">
+    <select name="sortBy" class="file-sort">
+      <option value="newest" <%= sortBy === "newest" ? "selected" : "" %>>
+        Newest First
+      </option>
+      <option value="oldest" <%= sortBy === "oldest" ? "selected" : "" %>>
+        Oldest First
+      </option>
+      <option value="name-asc" <%= sortBy === "name-asc" ? "selected" : "" %>>
+        Name A-Z
+      </option>
+      <option value="name-desc" <%= sortBy === "name-des" ? "selected" : "" %>>
+        Name Z-A
+      </option>
+      <option value="size-desc" <%= sortBy === "size-des" ? "selected" : "" %>>
+        Largest First
+      </option>
+      <option value="size-asc" <%= sortBy === "size-asc" ? "selected" : "" %>>
+        Smallest First
+      </option>
+    </select>
+    <button type="submit">Search</button>
+
+    <% if (search) { %>
+      <a href="/files">Clear</a>
+    <% } %>
+  </form>
+
   <section>
     <% if(files.length === 0) { %>
-    <p>You haven't uploaded any files yet.</p>
+      <% if (search) { %>
+        <p>No file found matching "<%= search %>".</p>
+      <% } else { %>
+        <p>You haven't uploaded any files yet.</p>
+      <% } %>
     <% } else { %>
       <% files.forEach(function(file) { %>
         <article class="file-item">
@@ -37,4 +70,5 @@
   </section>
 </main>
 
+<script src="/js/files.js" defer></script>
 <%- include("partials/footer") %>

@@ -1,15 +1,32 @@
 const prisma = require("../db");
 const path = require("path");
 const fs = require("fs");
-const { error } = require("console");
 const fsPromises = require("fs").promises;
 const STORAGE_LIMIT = 100 * 1024 * 1024;
 
 async function getAllFiles(req, res, next) {
   try {
+    const { search, sortBy } = req.query;
+    const sortOptions = {
+      newest: { createdAt: "desc" },
+      oldest: { createdAt: "asc" },
+      "name-asc": { originalName: "asc" },
+      "name-desc": { originalName: "desc" },
+      "size-desc": { size: "desc" },
+      "size-asc": { size: "asc" },
+    };
+
+    const orderBy = sortOptions[sortBy] || sortOptions.newest;
+
     const files = await prisma.file.findMany({
       where: {
         userId: req.user.id,
+        ...(search && {
+          originalName: {
+            contains: search,
+            mode: "insensitive",
+          },
+        }),
       },
       include: {
         folder: {
@@ -19,13 +36,13 @@ async function getAllFiles(req, res, next) {
           },
         },
       },
-      orderBy: {
-        createdAt: "desc",
-      },
+      orderBy,
     });
 
     res.render("files", {
       files,
+      search: search || "",
+      sortBy: sortOptions[sortBy] ? sortBy : "newest",
     });
   } catch (error) {
     next(error);
