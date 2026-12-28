@@ -2,6 +2,7 @@ const { Router } = require("express");
 const fileController = require("../controllers/fileController");
 const ensureAuthenticated = require("../middleware/ensureAuthenticated");
 const upload = require("../config/multer");
+const { folder } = require("../db");
 
 const fileRouter = Router();
 
@@ -14,6 +15,13 @@ function handleUpload(req, res, next) {
     if (error.code === "LIMIT_FILE_SIZE") {
       return res.status(400).render("upload", {
         error: "File size cannot exceed 10 MB.",
+        folderId: req.body.folderId || null,
+      });
+    }
+
+    if (error.code === "LIMIT_UNEXPECTED_FILE") {
+      return res.status(400).render("upload", {
+        error: "Unexpected file field. Please use a correct upload form.",
         folderId: req.body.folderId || null,
       });
     }

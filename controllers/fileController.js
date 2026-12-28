@@ -1,8 +1,21 @@
 const prisma = require("../db");
 const path = require("path");
-const fs = require("fs");
 const fsPromises = require("fs").promises;
 const STORAGE_LIMIT = 100 * 1024 * 1024;
+
+async function removeUploadedFile(filename) {
+  if (!filename) return;
+
+  const filePath = path.join(__dirname, "..", "uploads", filename);
+
+  try {
+    await fsPromises.unlink(filePath);
+  } catch (error) {
+    if (error.code !== "ENOENT") {
+      throw error;
+    }
+  }
+}
 
 async function getAllFiles(req, res, next) {
   try {
@@ -82,14 +95,16 @@ function getUploadPage(req, res) {
 
 async function uploadFile(req, res, next) {
   try {
+    const { folderId } = req.body;
     if (!req.file) {
       return res.status(400).render("upload", {
         error: "Please select a file to upload",
+        folderId: folderId || null,
       });
     }
 
     const { originalname, filename, mimetype, size } = req.file;
-    const { folderId } = req.body;
+
     const storage = await prisma.file.aggregate({
       where: {
         userId: req.user.id,
@@ -102,7 +117,7 @@ async function uploadFile(req, res, next) {
     const storageUsed = storage._sum.size || 0;
 
     if (storageUsed + size > STORAGE_LIMIT) {
-      await fsPromises.unlink(path.join(__dirname, "..", "uploads", filename));
+      await removeUploadedFile(filename);
 
       return res.status(400).render("upload", {
         error:
@@ -120,9 +135,7 @@ async function uploadFile(req, res, next) {
       });
 
       if (!folder) {
-        await fsPromises.unlink(
-          path.join(__dirname, "..", "uploads", filename),
-        );
+        await removeUploadedFile(filename);
 
         return res.status(404).render("error", {
           title: "Folder Not Found",
@@ -143,7 +156,7 @@ async function uploadFile(req, res, next) {
     });
 
     if (existingFile) {
-      await fsPromises.unlink(path.join(__dirname, "..", "uploads", filename));
+      await removeUploadedFile(filename);
 
       return res.status(400).render("upload", {
         error: "A file with this name already exists in this location.",
@@ -164,6 +177,13 @@ async function uploadFile(req, res, next) {
 
     res.redirect(folderId ? `/folders/${folderId}` : "/folders");
   } catch (error) {
+    if (req.file) {
+      try {
+        await removeUploadedFile(req.file.filename);
+      } catch (cleanupError) {
+        console.error("Failed to clean up uploaded file:", cleanupError);
+      }
+    }
     next(error);
   }
 }
@@ -188,13 +208,21 @@ async function downloadFile(req, res, next) {
 
     const filePath = path.join(__dirname, "..", "uploads", file.storedName);
 
-    if (!fs.existsSync(filePath)) {
-      return res.status(404).render("error", {
-        title: "File Not Found",
-        message: "The file is no longer available on the server.",
-      });
-    }
-    res.download(filePath, file.originalName);
+    res.download(filePath, file.originalName, (error) => {
+      if (!error) return;
+
+      if (res.headersSent) {
+        return next(error);
+      }
+
+      if (error.code === "ENOENT") {
+        return res.status(404).render("error", {
+          title: "File not found",
+          message: "The file is no longer available on the server.",
+        });
+      }
+      next(error);
+    });
   } catch (error) {
     next(error);
   }
