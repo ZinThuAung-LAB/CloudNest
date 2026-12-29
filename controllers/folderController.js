@@ -166,7 +166,10 @@ async function createFolder(req, res, next) {
 
     const existingFolder = await prisma.folder.findFirst({
       where: {
-        name,
+        name: {
+          equals: name,
+          mode: "insensitive",
+        },
         userId: req.user.id,
         parentId: parentId || null,
       },
@@ -265,7 +268,10 @@ async function renameFolder(req, res, next) {
 
     const existingFolder = await prisma.folder.findFirst({
       where: {
-        name,
+        name: {
+          equals: name,
+          mode: "insensitive",
+        },
         userId: req.user.id,
         parentId: folder.parentId,
         id: {
