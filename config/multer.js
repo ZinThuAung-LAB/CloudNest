@@ -1,10 +1,15 @@
 const multer = require("multer");
 const path = require("path");
 const crypto = require("crypto");
+const fs = require("fs");
+
+const uploadsDirectory = path.resolve(__dirname, "..", "uploads");
+
+fs.mkdirSync(uploadsDirectory, { recursive: true });
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, "uploads/");
+    cb(null, uploadsDirectory);
   },
 
   filename: (req, file, cb) => {
