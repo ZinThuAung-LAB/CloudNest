@@ -14,7 +14,7 @@
       <p class="error-message"><%= error %></p>
     <% } %>
 
-    <form action="/files/upload" method="POST" enctype="multipart/form-data">
+    <form id="upload-form" action="/files/upload" method="POST" enctype="multipart/form-data">
       <% if (folderId) { %>
         <input type="hidden" name="folderId" value="<%= folderId %>">
       <% } %>
@@ -24,11 +24,12 @@
         <input type="file" id="file" name="file" required>
       </div>
 
-      <button type="submit" class="button-primary">Upload file</button>
+      <button type="submit" id="upload-button" class="button-primary">Upload file</button>
     </form>
   </section>
 
   <p class="back-link"><a href="/files">Back to my files</a></p>
 </main>
 
+<script src="/js/upload.js" defer></script>
 <%- include("partials/footer") %>
