@@ -46,11 +46,17 @@ async function getFolderContents(req, res, next) {
       },
       include: {
         children: {
+          where: {
+            userId: req.user.id,
+          },
           orderBy: {
             createdAt: "desc",
           },
         },
         files: {
+          where: {
+            userId: req.user.id,
+          },
           orderBy: {
             createdAt: "desc",
           },

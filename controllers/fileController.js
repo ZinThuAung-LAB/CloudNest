@@ -3,10 +3,21 @@ const path = require("path");
 const fsPromises = require("fs").promises;
 const STORAGE_LIMIT = 100 * 1024 * 1024;
 
+function getUploadedFilePath(filename) {
+  const uploadsDirectory = path.resolve(__dirname, "..", "uploads");
+  const filePath = path.resolve(uploadsDirectory, filename);
+
+  if (!filePath.startsWith(`${uploadsDirectory}${path.sep}`)) {
+    throw new Error("Invalid File Path.");
+  }
+
+  return filePath;
+}
+
 async function removeUploadedFile(filename) {
   if (!filename) return;
 
-  const filePath = path.join(__dirname, "..", "uploads", filename);
+  const filePath = getUploadedFilePath(filename);
 
   try {
     await fsPromises.unlink(filePath);
@@ -206,7 +217,7 @@ async function downloadFile(req, res, next) {
       });
     }
 
-    const filePath = path.join(__dirname, "..", "uploads", file.storedName);
+    const filePath = getUploadedFilePath(file.storedName);
 
     res.download(filePath, file.originalName, (error) => {
       if (!error) return;
@@ -245,7 +256,7 @@ async function deleteFile(req, res, next) {
       });
     }
 
-    const filePath = path.join(__dirname, "..", "uploads", file.storedName);
+    const filePath = getUploadedFilePath(file.storedName);
 
     await prisma.file.delete({
       where: {

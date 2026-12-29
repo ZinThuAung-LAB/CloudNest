@@ -8,6 +8,17 @@ const passport = require("./config/passport");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+if (!process.env.SESSION_SECRET) {
+  throw new Error("SESSION_SECRET is missing from environment variables.");
+}
+
+const isProduction = process.env.NODE_ENV === "production";
+
+if (isProduction) {
+  app.set("trust proxy", 1);
+}
+
 const prisma = require("./db");
 const indexRouter = require("./routes/indexRouter");
 const authRouter = require("./routes/authRouter");
@@ -17,8 +28,6 @@ const fileRouter = require("./routes/fileRouter");
 const shareRouter = require("./routes/shareRouter");
 
 app.use(helmet());
-
-async function startServer(params) {}
 
 app.use(express.static("public"));
 app.use(express.urlencoded({ extended: true }));
@@ -37,7 +46,7 @@ app.use(
     cookie: {
       maxAge: 1000 * 60 * 60 * 24,
       httpOnly: true,
-      secure: false,
+      secure: isProduction,
       sameSite: "lax",
     },
   }),

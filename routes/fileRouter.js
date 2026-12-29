@@ -2,7 +2,6 @@ const { Router } = require("express");
 const fileController = require("../controllers/fileController");
 const ensureAuthenticated = require("../middleware/ensureAuthenticated");
 const upload = require("../config/multer");
-const { folder } = require("../db");
 
 const fileRouter = Router();
 
