@@ -1,16 +1,37 @@
-<nav>
-  <a href="/">CloudNest</a>
+<nav class="<%= isAuthenticated ? "app-nav" : "public-nav" %>">
+  <a href="/" class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <span></span><span></span>
+    </span>
+    <span>CloudNest</span>
+  </a>
 
   <% if (isAuthenticated) { %>
-    <a href="/dashboard">Dashboard</a>
-    <a href="/folders">Folders</a>
-    <a href="/files">Files</a>
+    <div class="nav-links">
+      <a href="/dashboard">
+        <span class="nav-icon" aria-hidden="true">⌂</span>
+        Dashboard
+      </a>
+      <a href="/folders">
+        <span class="nav-icon" aria-hidden="true">▰</span>
+        My folders
+      </a>
+      <a href="/files">
+        <span class="nav-icon" aria-hidden="true">▤</span>
+        My files
+      </a>
+    </div>
 
-    <form action="/auth/logout" method="POST" style="display: inline;">
-      <button type="submit">Logout</button>
+    <form action="/auth/logout" method="POST" class="logout-form">
+      <button type="submit">
+        <span aria-hidden="true">↪</span>
+        Sign out
+      </button>
     </form>
   <% } else { %>
-    <a href="/auth/login">Login</a>
-    <a href="/auth/register">Register</a>
+    <div class="public-nav-links">
+      <a href="/auth/login">Sign in</a>
+      <a href="/auth/register" class="nav-register">Create account</a>
+    </div>
   <% } %>
 </nav>

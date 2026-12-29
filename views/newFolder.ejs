@@ -1,31 +1,34 @@
 <%- include("partials/head", { title: "Create Folder | CloudNest" }) %>
 
-<main>
-  <h1>Create a New Folder</h1>
-  <p>Give your folder a name to get started.</p>
-
-  <% if(error) { %>
-    <p class="error-message"><%= error %></p>
-  <% } %>
-
-  <form action="/folders/new" method="POST">
-    <div class="form-group">
-      <label for="name">Folder Name</label>
-      <input
-        type="text"
-        id="name"
-        name="name"
-        placeholder="Enter folder name"
-        required
-      >
+<main class="workspace-page form-page">
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">Organize</span>
+      <h1>Create a new folder</h1>
+      <p>Give your folder a clear name to start organizing files.</p>
     </div>
-    <% if (parentId) { %>
-  <input type="hidden" name="parentId" value="<%= parentId %>" />
-<% } %>
-    <button type="submit">Create Folder</button>
-  </form>
+  </header>
 
-  <p><a href="/folders">Back to My Folders</a></p>
+  <section class="form-card">
+    <% if(error) { %>
+      <p class="error-message"><%= error %></p>
+    <% } %>
+
+    <form action="/folders/new" method="POST">
+      <div class="form-group">
+        <label for="name">Folder name</label>
+        <input type="text" id="name" name="name" placeholder="Enter folder name" required>
+      </div>
+
+      <% if (parentId) { %>
+        <input type="hidden" name="parentId" value="<%= parentId %>">
+      <% } %>
+
+      <button type="submit" class="button-primary">Create folder</button>
+    </form>
+  </section>
+
+  <p class="back-link"><a href="/folders">Back to my folders</a></p>
 </main>
 
 <%- include("partials/footer") %>

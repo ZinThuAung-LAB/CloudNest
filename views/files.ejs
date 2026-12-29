@@ -1,14 +1,25 @@
 <%- include("partials/head", { title: "My Files | CloudNest" }) %>
 
-<main>
-  <h1>My Files</h1>
-  <p>Manage all your uploaded files in one place.</p>
+<main class="workspace-page files-page">
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">File library</span>
+      <h1>My files</h1>
+      <p>Search, filter, download, and manage every upload.</p>
+    </div>
+    <a href="/files/upload" class="button button-primary">
+      <span aria-hidden="true">＋</span>
+      Upload file
+    </a>
+  </header>
 
-  <a href="/files/upload" class="button">+ Upload New File</a>
+  <form action="/files" method="GET" class="file-toolbar">
+    <label class="search-field">
+      <span aria-hidden="true">⌕</span>
+      <input type="search" name="search" placeholder="Search files..." value="<%= search %>">
+    </label>
 
-  <form action="/files" method="GET" class="file-search-form">
-    <input type="search" name="search" placeholder="Search file by name..." value="<%= search %>">
-    <select name="sortBy" class="file-sort">
+    <select name="sortBy" class="file-sort" aria-label="Sort files">
       <option value="newest" <%= sortBy === "newest" ? "selected" : "" %>>
         Newest First
       </option>
@@ -18,17 +29,17 @@
       <option value="name-asc" <%= sortBy === "name-asc" ? "selected" : "" %>>
         Name A-Z
       </option>
-      <option value="name-desc" <%= sortBy === "name-des" ? "selected" : "" %>>
+      <option value="name-desc" <%= sortBy === "name-desc" ? "selected" : "" %>>
         Name Z-A
       </option>
-      <option value="size-desc" <%= sortBy === "size-des" ? "selected" : "" %>>
+      <option value="size-desc" <%= sortBy === "size-desc" ? "selected" : "" %>>
         Largest First
       </option>
       <option value="size-asc" <%= sortBy === "size-asc" ? "selected" : "" %>>
         Smallest First
       </option>
     </select>
-    <select name="type" class="file-type">
+    <select name="type" class="file-type" aria-label="Filter file type">
       <option value="all" <%= type === "all" ? "selected" : "" %>>
         All files
       </option>
@@ -39,45 +50,72 @@
         Documents
       </option>
     </select>
-    
-    <button type="submit">Search</button>
+    <button type="submit" class="toolbar-submit">Apply</button>
 
-    <% if (search) { %>
-      <a href="/files">Clear</a>
+    <% if (search || type !== "all" || sortBy !== "newest") { %>
+      <a href="/files" class="clear-filter">Clear filters</a>
     <% } %>
   </form>
 
-  <section>
+  <section class="files-content">
     <% if(files.length === 0) { %>
-      <% if (search || type !== "all") { %>
-        <p>No file found match your current search or filter".</p>
-      <% } else { %>
-        <p>You haven't uploaded any files yet.</p>
-      <% } %>
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true">▤</span>
+        <% if (search || type !== "all") { %>
+          <h2>No matching files</h2>
+          <p>Try changing your search or file type filter.</p>
+          <a href="/files" class="button button-secondary">Clear filters</a>
+        <% } else { %>
+          <h2>Your file library is empty</h2>
+          <p>Upload your first file to start building your workspace.</p>
+          <a href="/files/upload" class="button button-primary">Upload first file</a>
+        <% } %>
+      </div>
     <% } else { %>
-      <% files.forEach(function(file) { %>
-        <article class="file-item">
-          <h3><%= file.originalName %></h3>
+      <div class="content-heading">
+        <h2>Your files</h2>
+        <span><%= files.length %> file<%= files.length === 1 ? "" : "s" %></span>
+      </div>
 
-          <p>Type: <%= file.mimeType %></p>
+      <div class="file-grid">
+        <% files.forEach(function(file) { %>
+          <article class="file-card">
+            <div class="file-card-top">
+              <span class="file-type-icon" aria-hidden="true">
+                <%= file.mimeType.startsWith("image/") ? "▧" : "▤" %>
+              </span>
+              <span class="file-size">
+                <%= file.size >= 1024 * 1024
+                  ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+                  : `${(file.size / 1024).toFixed(2)} KB`
+                %>
+              </span>
+            </div>
 
-          <p>Location: <%= file.folder ? file.folder.name : "My Drive (Root)" %></p>
+            <h3 title="<%= file.originalName %>"><%= file.originalName %></h3>
 
-          <p>Size: <%= file.size >= 1024 * 1024
-            ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
-            : `${(file.size / 1024).toFixed(2)} KB` 
-          %> 
-          </p>
+            <dl class="file-meta">
+              <div>
+                <dt>Location</dt>
+                <dd><%= file.folder ? file.folder.name : "My Drive" %></dd>
+              </div>
+              <div>
+                <dt>Uploaded</dt>
+                <dd><%= new Date(file.createdAt).toLocaleDateString() %></dd>
+              </div>
+            </dl>
 
-          <p>Uploaded : <%= new Date(file.createdAt).toLocaleString() %> </p>
-
-          <a href="/files/<%= file.id %>/download">Download</a>
-
-          <form action="/files/<%= file.id %>/delete" method="POST">
-            <button type="submit">Delete</button>
-          </form>
-        </article>
-      <% }) %>
+            <div class="file-card-actions">
+              <a href="/files/<%= file.id %>/download" class="button button-secondary">
+                Download
+              </a>
+              <form action="/files/<%= file.id %>/delete" method="POST">
+                <button type="submit" class="button button-danger">Delete</button>
+              </form>
+            </div>
+          </article>
+        <% }) %>
+      </div>
     <% } %>
   </section>
 </main>

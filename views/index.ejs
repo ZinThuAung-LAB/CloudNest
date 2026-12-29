@@ -1,7 +1,73 @@
-<%- include("partials/head", {title: "Home"}) %>
-  <main>
-    <h1>Welcome to CloudNest!</h1>
-    <p>Your personal space for storing and managing files.</p>
+<%- include("partials/head", { title: "Home", bodyClass: "landing-body" }) %>
+  <main class="landing-page">
+    <section class="landing-hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Personal cloud storage</span>
+        <h1>Your files, organized and always within reach.</h1>
+        <p>
+          CloudNest gives you a calm, secure workspace for uploading,
+          organizing, and sharing your most important files.
+        </p>
+
+        <div class="hero-actions">
+          <% if (isAuthenticated) { %>
+            <a href="/dashboard" class="button button-primary">Open my workspace</a>
+            <a href="/files/upload" class="button button-secondary">Upload a file</a>
+          <% } else { %>
+            <a href="/auth/register" class="button button-primary">Create free account</a>
+            <a href="/auth/login" class="button button-secondary">Sign in</a>
+          <% } %>
+        </div>
+
+        <div class="hero-proof" aria-label="CloudNest benefits">
+          <span>Secure storage</span>
+          <span>Simple organization</span>
+          <span>Controlled sharing</span>
+        </div>
+      </div>
+
+      <div class="hero-preview" aria-hidden="true">
+        <div class="preview-toolbar">
+          <span></span><span></span><span></span>
+          <strong>CloudNest workspace</strong>
+        </div>
+        <div class="preview-sidebar">
+          <b>CN</b>
+          <i></i><i></i><i></i>
+        </div>
+        <div class="preview-content">
+          <div class="preview-heading">
+            <strong>My workspace</strong>
+            <small>80% storage used</small>
+          </div>
+          <div class="preview-storage"><span></span></div>
+          <div class="preview-grid">
+            <div><span>▤</span><strong>Project notes</strong><small>PDF · 2.4 MB</small></div>
+            <div><span>▧</span><strong>Brand assets</strong><small>Folder · 12 files</small></div>
+            <div><span>▤</span><strong>Research</strong><small>DOC · 1.8 MB</small></div>
+            <div><span>＋</span><strong>Upload file</strong><small>Add to workspace</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-features">
+      <article>
+        <span class="feature-icon">▰</span>
+        <h2>Folders that stay tidy</h2>
+        <p>Create a clear hierarchy and keep every file in the right place.</p>
+      </article>
+      <article>
+        <span class="feature-icon">↥</span>
+        <h2>Fast, focused uploads</h2>
+        <p>Upload files with clear validation and see your storage usage at a glance.</p>
+      </article>
+      <article>
+        <span class="feature-icon">⌁</span>
+        <h2>Share with control</h2>
+        <p>Generate time-limited links for folders and revoke access whenever needed.</p>
+      </article>
+    </section>
   </main>
 
 <%- include("partials/footer") %>

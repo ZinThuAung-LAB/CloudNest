@@ -1,9 +1,13 @@
 <%- include("partials/head", {title: `${folder.name} | Shared Folder | CloudNest` }) %>
 
-<main>
-    <h1><%= folder.name %></h1>
-
-    <p>This folder was shared with you through CloudNest.</p>
+<main class="shared-page">
+    <header class="page-heading">
+      <div>
+        <span class="eyebrow">Shared workspace</span>
+        <h1><%= folder.name %></h1>
+        <p>This folder was shared with you through CloudNest.</p>
+      </div>
+    </header>
 
     <section>
         <h2>Folders</h2>
@@ -14,7 +18,7 @@
             <ul class="folder-list">
                 <% folder.children.forEach(function(child) { %>
                     <li class="folder-item">
-                        <a href="/share/<%= token %>/folder/<%= child.id %>">
+                        <a href="/share/<%= token %>/folder/<%= child.id %>" class="folder-name">
                           📁 <strong><%= child.name %></strong>
                         </a>
                     </li>

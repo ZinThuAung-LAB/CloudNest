@@ -1,40 +1,31 @@
 <%- include("partials/head", { title: "Login | CloudNest" }) %>
 
-<main class="auth-container">
-  <h1>Welcome Back</h1>
-  <p>Log in to access your CloudNest account.</p>
+<main class="auth-page">
+  <section class="auth-card">
+    <span class="eyebrow">Welcome back</span>
+    <h1>Sign in to CloudNest</h1>
+    <p>Use your account to open your personal cloud workspace.</p>
 
-  <% if (typeof error !== "undefined" && error) { %>
-    <p class="error-message"><%= error %></p>
-  <% } %>
+    <% if (typeof error !== "undefined" && error) { %>
+      <p class="error-message"><%= error %></p>
+    <% } %>
 
-  <form action="/auth/login" method="POST">
-    <div class="form-group">
-      <label for="username">Username</label>
-      <input
-        type="text"
-        id="username"
-        name="username"
-        placeholder="Enter your username"
-        required
-      >
-    </div>
+    <form action="/auth/login" method="POST">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="Enter your username" required>
+      </div>
 
-    <div class="form-group">
-      <label for="password">Password</label>
-      <input
-        type="password"
-        id="password"
-        name="password"
-        placeholder="Enter your password"
-        required
-      >
-    </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter your password" required>
+      </div>
 
-    <button type="submit">Log In</button>
-  </form>
+      <button type="submit" class="button-primary">Sign in</button>
+    </form>
 
-  <p>Don't have an account? <a href="/auth/register">Create one</a></p>
+    <p class="auth-switch">New to CloudNest? <a href="/auth/register">Create an account</a></p>
+  </section>
 </main>
 
 <%- include("partials/footer") %>

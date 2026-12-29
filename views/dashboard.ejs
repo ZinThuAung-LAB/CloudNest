@@ -1,32 +1,101 @@
 <%- include("partials/head", { title: "Dashboard | CloudNest" }) %>
 
-<main>
-  <h1>Your CloudNest Dashboard</h1>
-  <p>Welcome to your personal file management space.</p>
+<%
+  const storageLimit = 100 * 1024 * 1024;
+  const storagePercent = Math.min((storageUsed / storageLimit) * 100, 100);
+  const formatStorage = (bytes) => {
+    if (bytes >= 1024 * 1024) {
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+    return `${(bytes / 1024).toFixed(2)} KB`;
+  };
+%>
 
-  <section>
-    <h2>Storage Usage</h2>
+<main class="workspace-page dashboard-page">
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">Overview</span>
+      <h1>Welcome to CloudNest</h1>
+      <p>Everything you need to manage your cloud workspace.</p>
+    </div>
+    <a href="/files/upload" class="button button-primary">
+      <span aria-hidden="true">＋</span>
+      Upload file
+    </a>
+  </header>
 
-    <p>
-      Total Storage Used:
-      <strong>
-        <%= storageUsed >= 1024 * 1024
-        ? `${(storageUsed / (1024 * 1024)).toFixed(2)} MB`
-        : `${(storageUsed / 1024).toFixed(2)} KB`
-        %>
-      </strong>
-    </p>
+  <section class="storage-panel">
+    <div class="storage-panel-copy">
+      <span class="eyebrow">Storage usage</span>
+      <div class="storage-total">
+        <strong><%= formatStorage(storageUsed) %></strong>
+        <span>of 100 MB used</span>
+      </div>
+      <p>
+        <%= formatStorage(Math.max(0, storageLimit - storageUsed)) %>
+        available in your workspace
+      </p>
+    </div>
+
+    <div class="storage-meter">
+      <div
+        class="storage-meter-fill"
+        style="--storage-progress: <%= storagePercent.toFixed(1) %>%"
+      ></div>
+    </div>
+
+    <div class="storage-meta">
+      <span><%= storagePercent.toFixed(1) %>% used</span>
+      <span>100 MB limit</span>
+    </div>
   </section>
 
-  <section>
-    <h2>Quick Actions</h2>
+  <section class="quick-section">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">Quick access</span>
+        <h2>Get things done</h2>
+      </div>
+      <p>Common actions for your workspace.</p>
+    </div>
 
-    <ul>
-      <li><a href="/files">View My Files</a></li>
-      <li><a href="/files/upload">Upload a File</a></li>
-      <li><a href="/folders">Manage Folders</a></li>
-      <li><a href="/folders/new">Create a Folder</a></li>
-    </ul>
+    <div class="quick-grid">
+      <a href="/files/upload" class="quick-card">
+        <span class="quick-icon upload-icon" aria-hidden="true">↥</span>
+        <span>
+          <strong>Upload files</strong>
+          <small>Add documents, images, and spreadsheets.</small>
+        </span>
+        <span class="card-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a href="/files" class="quick-card">
+        <span class="quick-icon files-icon" aria-hidden="true">▤</span>
+        <span>
+          <strong>Browse files</strong>
+          <small>Search, filter, download, and manage uploads.</small>
+        </span>
+        <span class="card-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a href="/folders" class="quick-card">
+        <span class="quick-icon folders-icon" aria-hidden="true">▰</span>
+        <span>
+          <strong>My folders</strong>
+          <small>Organize files into a clear folder structure.</small>
+        </span>
+        <span class="card-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a href="/folders/new" class="quick-card">
+        <span class="quick-icon create-icon" aria-hidden="true">＋</span>
+        <span>
+          <strong>Create folder</strong>
+          <small>Start a new folder for your files.</small>
+        </span>
+        <span class="card-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
   </section>
 </main>
 

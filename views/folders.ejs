@@ -1,98 +1,131 @@
-
 <%- include("partials/head", { title: "My Folders | CloudNest" }) %>
 
-<main>
-  <h1>My Folders</h1>
+<main class="workspace-page folders-page">
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">Workspace</span>
+      <h1>My folders</h1>
+      <p>Organize files into a clear, nested folder structure.</p>
+    </div>
+
+    <div class="page-actions">
+      <a
+        href="/folders/new<%= currentFolder ? `?parentId=${currentFolder.id}` : '' %>"
+        class="button button-primary"
+      >
+        <span aria-hidden="true">＋</span>
+        New folder
+      </a>
+      <a
+        href="/files/upload<%= currentFolder ? `?folderId=${currentFolder.id}` : '' %>"
+        class="button button-secondary"
+      >
+        <span aria-hidden="true">↥</span>
+        Upload file
+      </a>
+    </div>
+  </header>
 
   <% if (error) { %>
     <p class="error-message"><%= error %></p>
   <% } %>
-   <nav class="breadcrumbs" aria-label="Folder navigation">
+
+  <nav class="breadcrumbs" aria-label="Folder navigation">
     <a href="/folders">My Drive</a>
 
     <% if (currentFolder) { %>
       <% breadcrumbs.forEach(function(folder) { %>
         <span aria-hidden="true">/</span>
-        <a href="/folders/<%= folder.id %>">
-          <%= folder.name %>
-        </a>
+        <a href="/folders/<%= folder.id %>"><%= folder.name %></a>
       <% }) %>
-
       <span aria-hidden="true">/</span>
       <strong><%= currentFolder.name %></strong>
     <% } %>
   </nav>
 
-  <p>Organize your files into folders.</p>
-
   <% if (shareLinks.length > 0) { %>
-    <section class="share-links">
-      <h2>Active Share Links</h2>
+    <section class="share-panel">
+      <div class="panel-heading">
+        <div>
+          <span class="eyebrow">Shared access</span>
+          <h2>Active share links</h2>
+        </div>
+      </div>
 
       <% shareLinks.forEach(function(link) { %>
         <div class="share-link-item">
           <div class="share-link-row">
-            <input type="text" value="<%= link.url %>" readonly class="share-link-input">
-            <button type="button" class="copy-share-link" data-share-url="<%= link.url %>">
-              Copy Link
+            <input
+              type="text"
+              value="<%= link.url %>"
+              readonly
+              class="share-link-input"
+              aria-label="Share link"
+            >
+            <button
+              type="button"
+              class="copy-share-link"
+              data-share-url="<%= link.url %>"
+            >
+              Copy link
             </button>
-            <form action="/share/<%= link.id %>/revoke" method="POST"
-              data-confirm="Are you sure you want to revoke this share link? Anyone using it will lose access.">
-              <button type="submit" class="delete-button">Revoke</button>
+            <form
+              action="/share/<%= link.id %>/revoke"
+              method="POST"
+              data-confirm="Are you sure you want to revoke this share link? Anyone using it will lose access."
+            >
+              <button type="submit" class="button-danger">Revoke</button>
             </form>
           </div>
-          
-          <p>
-            Expires:
-            <%= new Date(link.expiresAt).toLocaleString() %>
-          </p>
+          <p>Expires <%= new Date(link.expiresAt).toLocaleString() %></p>
         </div>
       <% }) %>
     </section>
   <% } %>
 
-  <a
-  href="/folders/new<%= currentFolder ? `?parentId=${currentFolder.id}` : '' %>"
-  class="button"
-  >
-  + Create New Folder
-  </a>
+  <section class="folder-section">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">Folders</span>
+        <h2><%= currentFolder ? currentFolder.name : "My Drive" %></h2>
+      </div>
+      <span class="item-count"><%= folders.length %> folder<%= folders.length === 1 ? "" : "s" %></span>
+    </div>
 
-  <a href="/files/upload<%= currentFolder ? `?folderId=${currentFolder.id}` : '' %>"
-    class="button">
-  + Upload New File
-  </a>
-
-  <section>
     <% if (folders.length === 0) { %>
-      <p>You haven't created any folders yet.</p>
+      <div class="compact-empty">
+        <span aria-hidden="true">▰</span>
+        <p>No folders here yet.</p>
+      </div>
     <% } else { %>
       <ul class="folder-list">
-        <% folders.forEach(function (folder) { %>
+        <% folders.forEach(function(folder) { %>
           <li class="folder-item">
             <div class="folder-row">
               <a href="/folders/<%= folder.id %>" class="folder-name">
-                <span aria-hidden="true">📁</span>
-                <strong><%= folder.name %></strong>
+                <span class="folder-icon" aria-hidden="true">▰</span>
+                <span>
+                  <strong><%= folder.name %></strong>
+                  <small>Open folder</small>
+                </span>
               </a>
 
               <div class="folder-actions">
                 <button
                   type="button"
-                  class="rename-toggle"
+                  class="button-quiet rename-toggle"
                   data-folder-id="<%= folder.id %>"
                 >
                   Rename
                 </button>
 
-                <form action="/folders/<%= folder.id %>/share" method="POST">
+                <form action="/folders/<%= folder.id %>/share" method="POST" class="share-form">
                   <select name="expirationDays" aria-label="Share link expiration">
                     <option value="1">1 day</option>
                     <option value="7">7 days</option>
                     <option value="30">30 days</option>
                   </select>
-
-                  <button type="submit">Share</button>
+                  <button type="submit" class="button-quiet">Share</button>
                 </form>
 
                 <form
@@ -100,9 +133,7 @@
                   method="POST"
                   data-confirm="Are you sure you want to delete this folder and its subfolders? Files inside will be moved to My Drive (Root)."
                 >
-                  <button type="submit" class="delete-button">
-                    Delete
-                  </button>
+                  <button type="submit" class="button-danger">Delete</button>
                 </form>
               </div>
             </div>
@@ -114,18 +145,11 @@
               method="POST"
               hidden
             >
-              <input
-                type="text"
-                name="name"
-                value="<%= folder.name %>"
-                required
-              />
-
-              <button type="submit">Save</button>
-
+              <input type="text" name="name" value="<%= folder.name %>" required>
+              <button type="submit" class="button-primary">Save</button>
               <button
                 type="button"
-                class="cancel-rename"
+                class="button-secondary cancel-rename"
                 data-folder-id="<%= folder.id %>"
               >
                 Cancel
@@ -136,44 +160,67 @@
       </ul>
     <% } %>
   </section>
-  <section>
-    <h2>Files</h2>
+
+  <section class="file-section">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">Files</span>
+        <h2>Files in this location</h2>
+      </div>
+      <span class="item-count"><%= files.length %> file<%= files.length === 1 ? "" : "s" %></span>
+    </div>
 
     <% if (files.length === 0 && currentFolder) { %>
-      <p>No files in this folder yet.</p>
+      <div class="compact-empty">
+        <span aria-hidden="true">▤</span>
+        <p>No files in this folder yet.</p>
+      </div>
     <% } else if (files.length > 0) { %>
       <ul class="file-list">
         <% files.forEach(function(file) { %>
           <li class="file-item">
-            <div>
-              <strong><%= file.originalName %></strong>
-              <p>Type: <%= file.mimeType %></p>
-              <p>Size: <%= (file.size / 1024).toFixed(2) %> KB</p>
-              <p>Uploaded: <%= new Date(file.createdAt).toLocaleString() %></p>
+            <div class="file-summary">
+              <span class="file-type-icon" aria-hidden="true">▤</span>
+              <div>
+                <strong><%= file.originalName %></strong>
+                <p><%= file.mimeType %> · <%= (file.size / 1024).toFixed(2) %> KB</p>
+                <small>Uploaded <%= new Date(file.createdAt).toLocaleString() %></small>
+              </div>
             </div>
 
             <div class="file-actions">
-              <a href="/files/<%= file.id %>/download">Download</a>
-
-              <button type="button" class="file-rename-toggle" data-file-id="<%= file.id %>">Rename</button>
-
-              <form action="/files/<%= file.id %>/delete" method="POST" data-confirm="Are you sure you want to permanently delete this file?">
-                <button type="submit" class="delete-button">Delete</button>
+              <a href="/files/<%= file.id %>/download" class="button-quiet">Download</a>
+              <button
+                type="button"
+                class="button-quiet file-rename-toggle"
+                data-file-id="<%= file.id %>"
+              >
+                Rename
+              </button>
+              <form
+                action="/files/<%= file.id %>/delete"
+                method="POST"
+                data-confirm="Are you sure you want to permanently delete this file?"
+              >
+                <button type="submit" class="button-danger">Delete</button>
               </form>
             </div>
 
-            <form id="rename-file-<%= file.id %>"
+            <form
+              id="rename-file-<%= file.id %>"
               class="rename-form"
               action="/files/<%= file.id %>/rename"
               method="POST"
               hidden
               novalidate
+            >
+              <input type="text" name="newName" value="<%= file.originalName %>" required>
+              <button type="submit" class="button-primary">Save</button>
+              <button
+                type="button"
+                class="button-secondary file-cancel-rename"
+                data-file-id="<%= file.id %>"
               >
-              <input type="text" name="newName" value="<%= file.originalName %>" required />
-
-              <button type="submit">Save</button>
-
-              <button type="button" class="file-cancel-rename" data-file-id="<%= file.id %>">
                 Cancel
               </button>
             </form>
@@ -186,4 +233,3 @@
 
 <script src="/js/folder.js" defer></script>
 <%- include("partials/footer") %>
-
